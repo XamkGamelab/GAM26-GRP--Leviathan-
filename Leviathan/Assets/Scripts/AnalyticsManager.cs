@@ -15,8 +15,8 @@ public class AnalyticsManager : MonoBehaviour
 
     private bool initialized;
     private bool sessionEnded;
-    private float sessionStartedAt;
-    private float earningsTimer;
+    private double sessionStartedAt;
+    private double earningsIntervalStartedAt;
 
     private readonly Dictionary<string, int> pendingEarnings =
         new Dictionary<string, int>();
@@ -44,6 +44,9 @@ public class AnalyticsManager : MonoBehaviour
         public float interval_seconds;
 
         public float session_duration_seconds;
+
+        public string reason;
+        public int balance;
     }
 
     private void Awake()
@@ -72,7 +75,8 @@ public class AnalyticsManager : MonoBehaviour
         }
 
         sessionId = Guid.NewGuid().ToString("N");
-        sessionStartedAt = Time.realtimeSinceStartup;
+        sessionStartedAt = Time.realtimeSinceStartupAsDouble;
+        earningsIntervalStartedAt = sessionStartedAt;
 
         filePath = Path.Combine(
             Application.persistentDataPath,
@@ -107,7 +111,9 @@ public class AnalyticsManager : MonoBehaviour
         string source = "",
         int amount = 0,
         float intervalSeconds = 0f,
-        float sessionDurationSeconds = 0f)
+        float sessionDurationSeconds = 0f,
+        string reason = "",
+        int balance = 0)
     {
         if (!initialized)
         {
@@ -135,7 +141,10 @@ public class AnalyticsManager : MonoBehaviour
             amount = amount,
             interval_seconds = intervalSeconds,
 
-            session_duration_seconds = sessionDurationSeconds
+            session_duration_seconds = sessionDurationSeconds,
+
+            reason = reason,
+            balance = balance
         };
 
         string json = JsonUtility.ToJson(entry);
@@ -183,9 +192,11 @@ public class AnalyticsManager : MonoBehaviour
             return;
         }
 
-        earningsTimer += Time.unscaledDeltaTime;
+        double elapsed =
+            Time.realtimeSinceStartupAsDouble -
+            earningsIntervalStartedAt;
 
-        if (earningsTimer >= EarningsInterval)
+        if (elapsed >= EarningsInterval)
         {
             FlushEarnings();
         }
@@ -198,6 +209,12 @@ public class AnalyticsManager : MonoBehaviour
             return;
         }
 
+        double now = Time.realtimeSinceStartupAsDouble;
+
+        float intervalSeconds = (float)(
+            now - earningsIntervalStartedAt
+        );
+
         foreach (KeyValuePair<string, int> entry in pendingEarnings)
         {
             string[] parts = entry.Key.Split('|');
@@ -207,12 +224,12 @@ public class AnalyticsManager : MonoBehaviour
                 currencyType: parts[0],
                 source: parts[1],
                 amount: entry.Value,
-                intervalSeconds: earningsTimer
+                intervalSeconds: intervalSeconds
             );
         }
 
         pendingEarnings.Clear();
-        earningsTimer = 0f;
+        earningsIntervalStartedAt = now;
     }
 
     private void OnApplicationPause(bool paused)
@@ -236,8 +253,10 @@ public class AnalyticsManager : MonoBehaviour
 
         RecordEvent(
             eventName: "session_ended",
-            sessionDurationSeconds:
-                Time.realtimeSinceStartup - sessionStartedAt
+            sessionDurationSeconds: (float)(
+                Time.realtimeSinceStartupAsDouble -
+                sessionStartedAt
+            )
         );
     }
 

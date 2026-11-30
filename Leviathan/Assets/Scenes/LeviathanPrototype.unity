@@ -3982,13 +3982,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 850852479}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 6, y: 1.5, z: 5}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 12, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2065296255}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1111328329}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &879835637
 GameObject:
@@ -6255,6 +6255,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1457654683}
+  - {fileID: 850852483}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1120414979
@@ -10958,6 +10959,7 @@ GameObject:
   - component: {fileID: 1978006858}
   - component: {fileID: 1978006857}
   - component: {fileID: 1978006856}
+  - component: {fileID: 1978006859}
   m_Layer: 5
   m_Name: GoButton
   m_TagString: Untagged
@@ -11079,6 +11081,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1978006854}
   m_CullTransparentMesh: 1
+--- !u!114 &1978006859
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1978006854}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56deb1cbd4ee8a942aa12e35eaba34eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MiningUpgradeAttempt
+  resourceManager: {fileID: 2078673415}
 --- !u!1 &1988718396
 GameObject:
   m_ObjectHideFlags: 0
@@ -11737,7 +11752,6 @@ SceneRoots:
   - {fileID: 607586218}
   - {fileID: 1988718400}
   - {fileID: 893637981}
-  - {fileID: 850852483}
   - {fileID: 1111328329}
   - {fileID: 1260699610}
   - {fileID: 840183884}

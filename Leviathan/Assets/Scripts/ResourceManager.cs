@@ -571,6 +571,16 @@ public class ResourceManager : MonoBehaviour
 
         miningStarted = true;
         RecordMilestone("robotic_mining_started");
+        if (AnalyticsManager.Instance != null)
+        {
+            AnalyticsManager.Instance.RecordEvent(
+                eventName: "mining_activated",
+                source: "robotic_mining",
+                level: miningLevel,
+                productionAfter: MiningProduction
+            );
+        }
+
         if (miningRobot != null)
         {
             miningRobot.SetActive(true);
@@ -834,6 +844,34 @@ public class ResourceManager : MonoBehaviour
             "Gameplay progress reset. Player ID, experiment group " +
             "and analytics logs preserved. Start Play Mode."
         );
+    }
+
+    public void RecordBlockedMiningUpgrade()
+    {
+        if (!miningStarted || miningLevel >= MaxMiningLevel)
+        {
+            return;
+        }
+
+        int cost = MiningUpgradeCost;
+
+        if (ore >= cost)
+        {
+            return;
+        }
+
+        if (AnalyticsManager.Instance != null)
+        {
+            AnalyticsManager.Instance.RecordEvent(
+                eventName: "mining_upgrade_blocked",
+                upgradeId: "ore_production",
+                currencyType: "ore",
+                cost: cost,
+                level: miningLevel,
+                reason: "insufficient_ore",
+                balance: ore
+            );
+        }
     }
 #endif
 }
