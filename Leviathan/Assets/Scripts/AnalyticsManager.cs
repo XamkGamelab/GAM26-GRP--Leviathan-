@@ -17,6 +17,8 @@ public class AnalyticsManager : MonoBehaviour
     private bool sessionEnded;
     private double sessionStartedAt;
     private double earningsIntervalStartedAt;
+    public string outcome;
+    public int missing_biomass;
 
     private readonly Dictionary<string, int> pendingEarnings =
         new Dictionary<string, int>();
@@ -47,6 +49,13 @@ public class AnalyticsManager : MonoBehaviour
 
         public string reason;
         public int balance;
+
+        public string outcome;
+        public int missing_biomass;
+
+        public string source_id;
+        public int old_level;
+        public int new_level;
     }
 
     private void Awake()
@@ -113,7 +122,13 @@ public class AnalyticsManager : MonoBehaviour
         float intervalSeconds = 0f,
         float sessionDurationSeconds = 0f,
         string reason = "",
-        int balance = 0)
+        int balance = 0,
+        string outcome = "",
+        int missingBiomass = 0,
+        string sourceId = "",
+        int oldLevel = 0,
+        int newLevel = 0)
+
     {
         if (!initialized)
         {
@@ -144,7 +159,12 @@ public class AnalyticsManager : MonoBehaviour
             session_duration_seconds = sessionDurationSeconds,
 
             reason = reason,
-            balance = balance
+            balance = balance,
+            outcome = outcome,
+            missing_biomass = missingBiomass,
+            source_id = sourceId,
+            old_level = oldLevel,
+            new_level = newLevel
         };
 
         string json = JsonUtility.ToJson(entry);
@@ -202,7 +222,7 @@ public class AnalyticsManager : MonoBehaviour
         }
     }
 
-    private void FlushEarnings()
+    public void FlushEarnings()
     {
         if (!initialized)
         {
@@ -224,7 +244,8 @@ public class AnalyticsManager : MonoBehaviour
                 currencyType: parts[0],
                 source: parts[1],
                 amount: entry.Value,
-                intervalSeconds: intervalSeconds
+                intervalSeconds: intervalSeconds,
+                sourceId: parts[1]
             );
         }
 

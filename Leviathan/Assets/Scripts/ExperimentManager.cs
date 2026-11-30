@@ -132,4 +132,27 @@ public class ExperimentManager : MonoBehaviour
             Instance = null;
         }
     }
+
+#if UNITY_EDITOR
+    [ContextMenu("Debug/Reset player identity and assignment")]
+    private void ResetPlayerIdentityAndAssignment()
+    {
+        if (Application.isPlaying)
+        {
+            Debug.LogWarning(
+                "Stop Play Mode before resetting the player profile."
+            );
+            return;
+        }
+
+        PlayerPrefs.DeleteKey(PlayerIdKey);
+        PlayerPrefs.DeleteKey(GroupKey);
+        PlayerPrefs.Save();
+
+        Debug.Log(
+            "Player identity and experiment assignment reset. " +
+            "Start Play Mode to create a new profile."
+        );
+    }
+#endif
 }

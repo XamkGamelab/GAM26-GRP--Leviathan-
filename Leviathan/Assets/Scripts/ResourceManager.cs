@@ -219,7 +219,7 @@ public class ResourceManager : MonoBehaviour
 
     public void BuildAirDome()
     {
-        if (airDomeBuilt || biomass < airDomeCost)
+        if (airDomeBuilt)
         {
             return;
         }
@@ -230,10 +230,44 @@ public class ResourceManager : MonoBehaviour
             return;
         }
 
+        int missingBiomass = Mathf.Max(0, airDomeCost - biomass);
+        bool canBuild = missingBiomass == 0;
+
+        if (AnalyticsManager.Instance != null)
+        {
+            
+            AnalyticsManager.Instance.FlushEarnings();
+
+            AnalyticsManager.Instance.RecordEvent(
+                eventName: "dome_build_attempted",
+                milestoneId: "breathable_dome",
+                currencyType: "biomass",
+                cost: airDomeCost,
+                balance: biomass,
+                outcome: canBuild
+                    ? "accepted"
+                    : "insufficient_resources",
+                missingBiomass: missingBiomass
+            );
+        }
+
+        if (!canBuild)
+        {
+            if (airDomeQuestProgressText != null)
+            {
+                airDomeQuestProgressText.text =
+                    $"Need {missingBiomass} more Biomass";
+            }
+
+            return;
+        }
+
         biomass -= airDomeCost;
         airDomeBuilt = true;
         airDome.SetActive(true);
-        RecordMilestone("air_dome_built");
+
+        RecordMilestone("breathable_dome");
+
         UpdateUI();
     }
 
@@ -391,7 +425,7 @@ public class ResourceManager : MonoBehaviour
 
         if (airDomeGoButton != null)
         {
-            airDomeGoButton.interactable = !airDomeBuilt && biomass >= airDomeCost;
+            airDomeGoButton.interactable = !airDomeBuilt;
         }
 
         if (workshopQuestProgressText != null)
@@ -577,7 +611,8 @@ public class ResourceManager : MonoBehaviour
                 eventName: "mining_activated",
                 source: "robotic_mining",
                 level: miningLevel,
-                productionAfter: MiningProduction
+                productionAfter: MiningProduction,
+                sourceId: "robotic_mining"
             );
         }
 
@@ -604,6 +639,13 @@ public class ResourceManager : MonoBehaviour
             return;
         }
 
+        int previousLevel = miningLevel;
+
+        if (AnalyticsManager.Instance != null)
+        {
+            AnalyticsManager.Instance.FlushEarnings();
+        }
+
         ore -= cost;
         miningLevel++;
 
@@ -615,7 +657,10 @@ public class ResourceManager : MonoBehaviour
                 currencyType: "ore",
                 cost: cost,
                 level: miningLevel,
-                productionAfter: MiningProduction
+                productionAfter: MiningProduction,
+                sourceId: "robotic_mining",
+                oldLevel: previousLevel,
+                newLevel: miningLevel
             );
         }
 
