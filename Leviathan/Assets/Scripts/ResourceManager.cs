@@ -188,9 +188,32 @@ public class ResourceManager : MonoBehaviour
             return;
         }
 
+        int previousAmount = biomassPerClick;
+        AnalyticsManager analytics = AnalyticsManager.Instance;
+
+        if (analytics != null)
+        {
+            analytics.FlushEarnings();
+        }
+
         biomass -= BiomassUpgradeCost;
         biomassPerClick = 2;
         biomassUpgradePurchased = true;
+
+        if (analytics != null)
+        {
+            analytics.RecordEvent(
+                eventName: "upgrade_purchased",
+                upgradeId: "biomass_implant",
+                currencyType: "biomass",
+                cost: BiomassUpgradeCost,
+                level: 1,
+                productionAfter: biomassPerClick,
+                sourceId: "biomass_collection",
+                oldLevel: 0,
+                newLevel: 1
+            );
+        }
 
         UpdateUI();
         UpdateUpgradeButton();
@@ -203,15 +226,40 @@ public class ResourceManager : MonoBehaviour
             return;
         }
 
-        if (biomassCollectorPrefab == null || biomassCollectorSpawnPoint == null)
+        if (biomassCollectorPrefab == null ||
+            biomassCollectorSpawnPoint == null)
         {
-            Debug.LogError("Assign the biomass collector prefab and spawn point in ResourceManager.");
+            Debug.LogError(
+                "Assign the biomass collector prefab and spawn point.",
+                this
+            );
             return;
+        }
+
+        AnalyticsManager analytics = AnalyticsManager.Instance;
+
+        if (analytics != null)
+        {
+            analytics.FlushEarnings();
         }
 
         biomass -= BiomassCollectorCost;
         biomassCollectorBuilt = true;
         SpawnBiomassCollector();
+
+        if (analytics != null)
+        {
+            analytics.RecordEvent(
+                eventName: "upgrade_purchased",
+                upgradeId: "biomass_collector_unlock",
+                currencyType: "biomass",
+                cost: BiomassCollectorCost,
+                level: 1,
+                sourceId: "biomass_collector",
+                oldLevel: 0,
+                newLevel: 1
+            );
+        }
 
         UpdateUI();
         UpdateBiomassCollectorButton();
@@ -890,6 +938,8 @@ public class ResourceManager : MonoBehaviour
             "and analytics logs preserved. Start Play Mode."
         );
     }
+#endif
+
 
     public void RecordBlockedMiningUpgrade()
     {
@@ -918,5 +968,5 @@ public class ResourceManager : MonoBehaviour
             );
         }
     }
-#endif
+
 }
