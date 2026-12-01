@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class ResourceManager : MonoBehaviour
+public class RobotResourceStorage : MonoBehaviour
 {
-    public static ResourceManager Instance;
+    public static RobotResourceStorage Instance;
 
     private Dictionary<string, double> resources = new();
 

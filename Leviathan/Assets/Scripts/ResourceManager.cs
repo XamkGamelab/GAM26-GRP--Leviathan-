@@ -41,6 +41,16 @@ public class ResourceManager : MonoBehaviour
     [SerializeField] private Transform oreGuidanceTarget;
     [SerializeField] private Transform energyGuidanceTarget;
 
+    [Header("Biomass Collector Upgrades")]
+    [SerializeField] private Button collectorUpgradeButton;
+    [SerializeField] private TMP_Text collectorUpgradeButtonText;
+
+    private int collectorLevel = 1;
+    private const int MaxCollectorLevel = 3;
+    private const string CollectorLevelKey = "Leviathan_CollectorLevel";
+
+    private int CollectorUpgradeCost => collectorLevel == 1 ? 20 : 40;
+
     private enum GuidedQuest
     {
         None,
@@ -348,9 +358,13 @@ public class ResourceManager : MonoBehaviour
 
     private void SpawnBiomassCollector()
     {
-        if (biomassCollectorPrefab == null || biomassCollectorSpawnPoint == null)
+        if (biomassCollectorPrefab == null ||
+            biomassCollectorSpawnPoint == null)
         {
-            Debug.LogError("Biomass collector prefab or spawn point is missing.");
+            Debug.LogError(
+                "Biomass collector prefab or spawn point is missing.",
+                this
+            );
             return;
         }
 
@@ -359,6 +373,21 @@ public class ResourceManager : MonoBehaviour
             biomassCollectorSpawnPoint.position,
             biomassCollectorSpawnPoint.rotation
         );
+
+        BiomassCollectorRobot collector =
+            biomassCollectorInstance.GetComponent<BiomassCollectorRobot>();
+
+        if (collector != null)
+        {
+            collector.ApplyLevel(collectorLevel);
+        }
+        else
+        {
+            Debug.LogError(
+                "Biomass collector prefab requires BiomassCollectorRobot.",
+                biomassCollectorInstance
+            );
+        }
     }
 
     public void SaveGame()
@@ -375,6 +404,7 @@ public class ResourceManager : MonoBehaviour
         PlayerPrefs.SetInt(MiningStartedKey, miningStarted ? 1 : 0);
         PlayerPrefs.SetFloat(OreProductionTimerKey, oreProductionTimer);
         PlayerPrefs.SetInt(MiningLevelKey, miningLevel);
+        PlayerPrefs.SetInt(CollectorLevelKey, collectorLevel);
         PlayerPrefs.Save();
 
         Debug.Log("Game saved.");
@@ -395,6 +425,11 @@ public class ResourceManager : MonoBehaviour
         biomassPerClick = biomassUpgradePurchased ? 2 : 1;
 
         biomassCollectorBuilt = PlayerPrefs.GetInt(CollectorKey, 0) == 1;
+        collectorLevel = Mathf.Clamp(
+            PlayerPrefs.GetInt(CollectorLevelKey, 1),
+            1,
+            MaxCollectorLevel
+        );
         workshopRepaired = PlayerPrefs.GetInt(WorkshopRepairedKey, 0) == 1;
 
         energyProductionTimer = PlayerPrefs.GetFloat(EnergyProductionTimerKey, 0f);
@@ -433,6 +468,7 @@ public class ResourceManager : MonoBehaviour
         UpdateUI();
         UpdateUpgradeButton();
         UpdateBiomassCollectorButton();
+
 
         Debug.Log("Game loaded.");
     }
@@ -897,6 +933,105 @@ public class ResourceManager : MonoBehaviour
         }
     }
 
+    public void UpgradeBiomassCollector()
+    {
+        if (!biomassCollectorBuilt ||
+            collectorLevel >= MaxCollectorLevel ||
+            biomassCollectorInstance == null)
+        {
+            return;
+        }
+
+        BiomassCollectorRobot collector =
+            biomassCollectorInstance.GetComponent<BiomassCollectorRobot>();
+
+        if (collector == null)
+        {
+            Debug.LogError(
+                "BiomassCollectorRobot component is missing.",
+                this
+            );
+            return;
+        }
+
+        int cost = CollectorUpgradeCost;
+
+        if (biomass < cost)
+        {
+            return;
+        }
+
+        AnalyticsManager analytics = AnalyticsManager.Instance;
+
+        if (analytics != null)
+        {
+            analytics.FlushEarnings();
+        }
+
+        int previousLevel = collectorLevel;
+
+        biomass -= cost;
+        collectorLevel++;
+
+        collector.ApplyLevel(collectorLevel);
+
+        if (analytics != null)
+        {
+            analytics.RecordEvent(
+                eventName: "upgrade_purchased",
+                upgradeId: "biomass_collector_capacity",
+                currencyType: "biomass",
+                cost: cost,
+                level: collectorLevel,
+                sourceId: "biomass_collector",
+                oldLevel: previousLevel,
+                newLevel: collectorLevel
+            );
+        }
+
+        UpdateUI();
+        UpdateCollectorUpgradeButton();
+    }
+
+    private void UpdateCollectorUpgradeButton()
+    {
+        bool canUpgrade =
+            biomassCollectorBuilt &&
+            collectorLevel < MaxCollectorLevel;
+
+        if (collectorUpgradeButton != null)
+        {
+            collectorUpgradeButton.interactable =
+                canUpgrade && biomass >= CollectorUpgradeCost;
+        }
+
+        if (collectorUpgradeButtonText == null)
+        {
+            return;
+        }
+
+        if (!biomassCollectorBuilt)
+        {
+            collectorUpgradeButtonText.text =
+                "Build the Biomass Collector first";
+        }
+        else if (collectorLevel >= MaxCollectorLevel)
+        {
+            collectorUpgradeButtonText.text =
+                "Collector Level 3 | Max level\n15 parasites per trip";
+        }
+        else
+        {
+            int currentCapacity = collectorLevel * 5;
+            int nextCapacity = (collectorLevel + 1) * 5;
+
+            collectorUpgradeButtonText.text =
+                $"Upgrade Collector | Level {collectorLevel} → {collectorLevel + 1}\n" +
+                $"{currentCapacity} → {nextCapacity} parasites per trip\n" +
+                $"Cost: {CollectorUpgradeCost} Biomass";
+        }
+    }
+
 #if UNITY_EDITOR
     [ContextMenu("Debug/Reset gameplay progress")]
     private void ResetGameplayProgress()
@@ -923,7 +1058,8 @@ public class ResourceManager : MonoBehaviour
             EnergyProductionTimerKey,
             MiningStartedKey,
             OreProductionTimerKey,
-            MiningLevelKey
+            MiningLevelKey,
+            CollectorLevelKey
         };
 
         foreach (string key in keys)

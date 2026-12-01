@@ -32,13 +32,13 @@ public class HunterRobot : MonoBehaviour
                     continue;
                 }
 
-                // Летим к паразиту
+                
                 yield return ChaseTarget();
 
                 if (target == null)
                     continue;
 
-                // Атакуем
+                
                 yield return new WaitForSeconds(attackTime);
 
                 if (target == null)
@@ -53,10 +53,10 @@ public class HunterRobot : MonoBehaviour
             
             yield return MoveTo(basePoint.position);
 
-            
-            ResourceManager.Instance.Add("Biomass", kills);
 
-            
+            RobotResourceStorage.Instance.Add("Biomass", kills);
+
+
             yield return new WaitForSeconds(rechargeTime);
         }
     }

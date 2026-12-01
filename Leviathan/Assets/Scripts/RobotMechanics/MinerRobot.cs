@@ -37,11 +37,11 @@ public class MinerRobot : MonoBehaviour
            
             yield return MoveTo(basePoint.position);
 
-          
-            ResourceManager.Instance.Add(
+
+            RobotResourceStorage.Instance.Add(
                 mine.resourceType, resources);
 
-           
+
             yield return new WaitForSeconds(rechargeTime);
         }
     }
