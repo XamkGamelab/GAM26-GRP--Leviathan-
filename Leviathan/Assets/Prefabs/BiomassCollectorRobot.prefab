@@ -113,9 +113,9 @@ CapsuleCollider:
   m_Enabled: 1
   serializedVersion: 2
   m_Radius: 0.26457393
-  m_Height: 1
+  m_Height: 0
   m_Direction: 1
-  m_Center: {x: 5.236152e-12, y: 0.33410645, z: 0.23542607}
+  m_Center: {x: 0.1, y: 0.12, z: 0.18}
 --- !u!114 &-7236362190888201434
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -128,7 +128,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ecf575daea1328149b3c05070fde4a50, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BiomassCollectorRobot
-  moveSpeed: 2
+  moveSpeed: 5
   collectionDistance: 0.8
   targetSearchInterval: 0.3
   flightHeight: 3
@@ -157,20 +157,24 @@ PrefabInstance:
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5ba9e12a8d5cec54ab92856f84f3f327, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 5ba9e12a8d5cec54ab92856f84f3f327, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 0.0061035114
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5ba9e12a8d5cec54ab92856f84f3f327, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 0.0000072997304
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5ba9e12a8d5cec54ab92856f84f3f327, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: 0.16649024
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5ba9e12a8d5cec54ab92856f84f3f327, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: 0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5ba9e12a8d5cec54ab92856f84f3f327, type: 3}
       propertyPath: m_LocalRotation.x
@@ -178,7 +182,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5ba9e12a8d5cec54ab92856f84f3f327, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: 0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5ba9e12a8d5cec54ab92856f84f3f327, type: 3}
       propertyPath: m_LocalRotation.z
@@ -190,15 +194,31 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5ba9e12a8d5cec54ab92856f84f3f327, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
+      value: 90
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 5ba9e12a8d5cec54ab92856f84f3f327, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7640558969779515294, guid: 5ba9e12a8d5cec54ab92856f84f3f327, type: 3}
+      propertyPath: m_Name
+      value: Corpus
+      objectReference: {fileID: 0}
+    - target: {fileID: -7640558969779515294, guid: 5ba9e12a8d5cec54ab92856f84f3f327, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -7146521406498821007, guid: 5ba9e12a8d5cec54ab92856f84f3f327, type: 3}
+      propertyPath: m_Name
+      value: WeaponLvL3
+      objectReference: {fileID: 0}
     - target: {fileID: -7146521406498821007, guid: 5ba9e12a8d5cec54ab92856f84f3f327, type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -208595431880416365, guid: 5ba9e12a8d5cec54ab92856f84f3f327, type: 3}
+      propertyPath: m_Name
+      value: WeaponLvL1
       objectReference: {fileID: 0}
     - target: {fileID: -208595431880416365, guid: 5ba9e12a8d5cec54ab92856f84f3f327, type: 3}
       propertyPath: m_IsActive
@@ -209,12 +229,24 @@ PrefabInstance:
       value: HunterDrone_Level1_2_3
       objectReference: {fileID: 0}
     - target: {fileID: 8485173162082002552, guid: 5ba9e12a8d5cec54ab92856f84f3f327, type: 3}
+      propertyPath: m_Name
+      value: WeaponLvL2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8485173162082002552, guid: 5ba9e12a8d5cec54ab92856f84f3f327, type: 3}
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8513859187771203891, guid: 5ba9e12a8d5cec54ab92856f84f3f327, type: 3}
+      propertyPath: m_Name
+      value: BatteryLvL1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8513859187771203891, guid: 5ba9e12a8d5cec54ab92856f84f3f327, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8700725330082129686, guid: 5ba9e12a8d5cec54ab92856f84f3f327, type: 3}
+      propertyPath: m_Name
+      value: BatteryLvL2
       objectReference: {fileID: 0}
     - target: {fileID: 8700725330082129686, guid: 5ba9e12a8d5cec54ab92856f84f3f327, type: 3}
       propertyPath: m_IsActive
