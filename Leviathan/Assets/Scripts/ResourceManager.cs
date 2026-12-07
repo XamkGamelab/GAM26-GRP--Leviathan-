@@ -45,6 +45,17 @@ public class ResourceManager : MonoBehaviour
     [SerializeField] private Button collectorUpgradeButton;
     [SerializeField] private TMP_Text collectorUpgradeButtonText;
 
+    [Header("Energy Upgrades")]
+    [SerializeField] private Button energyUpgradeButton;
+    [SerializeField] private TMP_Text energyUpgradeProgressText;
+
+    private int energyLevel = 1;
+    private const int MaxEnergyLevel = 3;
+    private const string EnergyLevelKey = "Leviathan_EnergyLevel";
+
+    private int EnergyUpgradeCost => energyLevel == 1 ? 20 : 40;
+    private int EnergyProduction => energyPerSecond + energyLevel - 1;
+
     private int collectorLevel = 1;
     private const int MaxCollectorLevel = 3;
     private const string CollectorLevelKey = "Leviathan_CollectorLevel";
@@ -405,6 +416,7 @@ public class ResourceManager : MonoBehaviour
         PlayerPrefs.SetFloat(OreProductionTimerKey, oreProductionTimer);
         PlayerPrefs.SetInt(MiningLevelKey, miningLevel);
         PlayerPrefs.SetInt(CollectorLevelKey, collectorLevel);
+        PlayerPrefs.SetInt(EnergyLevelKey, energyLevel);
         PlayerPrefs.Save();
 
         Debug.Log("Game saved.");
@@ -431,6 +443,12 @@ public class ResourceManager : MonoBehaviour
             MaxCollectorLevel
         );
         workshopRepaired = PlayerPrefs.GetInt(WorkshopRepairedKey, 0) == 1;
+
+        energyLevel = Mathf.Clamp(
+            PlayerPrefs.GetInt(EnergyLevelKey, 1),
+            1,
+            MaxEnergyLevel
+        );
 
         energyProductionTimer = PlayerPrefs.GetFloat(EnergyProductionTimerKey, 0f);
         miningStarted = PlayerPrefs.GetInt(MiningStartedKey, 0) == 1;
@@ -592,6 +610,8 @@ public class ResourceManager : MonoBehaviour
                 ore >= MiningUpgradeCost;
         }
 
+        UpdateCollectorUpgradeButton();
+        UpdateEnergyUpgradeUI();
         UpdateQuestGuidance();
     }
 
@@ -637,7 +657,7 @@ public class ResourceManager : MonoBehaviour
             {
                 energyProductionTimer -= elapsedSeconds;
                 AddEnergy(
-                    elapsedSeconds * energyPerSecond,
+                    elapsedSeconds * EnergyProduction,
                     "workshop_production"
                 );
             }
@@ -1032,6 +1052,85 @@ public class ResourceManager : MonoBehaviour
         }
     }
 
+    public void UpgradeEnergy()
+    {
+        if (!workshopRepaired || energyLevel >= MaxEnergyLevel)
+        {
+            return;
+        }
+
+        int cost = EnergyUpgradeCost;
+
+        if (ore < cost)
+        {
+            return;
+        }
+
+        AnalyticsManager analytics = AnalyticsManager.Instance;
+
+        if (analytics != null)
+        {
+            analytics.FlushEarnings();
+        }
+
+        int previousLevel = energyLevel;
+
+        ore -= cost;
+        energyLevel++;
+
+        if (analytics != null)
+        {
+            analytics.RecordEvent(
+                eventName: "upgrade_purchased",
+                upgradeId: "energy_production",
+                currencyType: "ore",
+                cost: cost,
+                level: energyLevel,
+                productionAfter: EnergyProduction,
+                sourceId: "workshop_production",
+                oldLevel: previousLevel,
+                newLevel: energyLevel
+            );
+        }
+
+        UpdateUI();
+    }
+
+    private void UpdateEnergyUpgradeUI()
+    {
+        if (energyUpgradeButton != null)
+        {
+            energyUpgradeButton.interactable =
+                workshopRepaired &&
+                energyLevel < MaxEnergyLevel &&
+                ore >= EnergyUpgradeCost;
+        }
+
+        if (energyUpgradeProgressText == null)
+        {
+            return;
+        }
+
+        if (!workshopRepaired)
+        {
+            energyUpgradeProgressText.text =
+                "Repair the workshop first";
+        }
+        else if (energyLevel >= MaxEnergyLevel)
+        {
+            energyUpgradeProgressText.text =
+                $"Level {energyLevel} | {EnergyProduction} Energy/s\n" +
+                "Max level";
+        }
+        else
+        {
+            energyUpgradeProgressText.text =
+                $"Level {energyLevel} | {EnergyProduction} → " +
+                $"{EnergyProduction + 1} Energy/s\n" +
+                $"Cost: {EnergyUpgradeCost} Ore";
+        }
+    }
+
 #if UNITY_EDITOR
     [ContextMenu("Debug/Reset gameplay progress")]
     private void ResetGameplayProgress()
@@ -1059,7 +1158,8 @@ public class ResourceManager : MonoBehaviour
             MiningStartedKey,
             OreProductionTimerKey,
             MiningLevelKey,
-            CollectorLevelKey
+            CollectorLevelKey,
+            EnergyLevelKey
         };
 
         foreach (string key in keys)
