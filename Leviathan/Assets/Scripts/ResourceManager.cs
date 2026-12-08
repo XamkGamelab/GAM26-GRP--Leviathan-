@@ -4,27 +4,34 @@ using UnityEngine.UI;
 
 public class ResourceManager : MonoBehaviour
 {
+    [Header("Resources")]
     [SerializeField] private TMP_Text biomassText;
     [SerializeField] private TMP_Text oreText;
     [SerializeField] private TMP_Text energyText;
+
+    [Header("Air Dome")]
     [SerializeField] private TMP_Text airDomeQuestProgressText;
     [SerializeField, Min(1)] private int airDomeCost = 10;
+    [SerializeField] private GameObject airDome;
+    [SerializeField] private Button airDomeGoButton;
 
+    [Header("Biomass Implant")]
     [SerializeField] private Button biomassUpgradeButton;
     [SerializeField] private TMP_Text biomassUpgradeButtonText;
 
+    [Header("Biomass Collector")]
     [SerializeField] private Button biomassCollectorButton;
     [SerializeField] private TMP_Text biomassCollectorButtonText;
     [SerializeField] private GameObject biomassCollectorPrefab;
     [SerializeField] private Transform biomassCollectorSpawnPoint;
-    [SerializeField] private GameObject airDome;
-    [SerializeField] private Button airDomeGoButton;
+
+    [Header("Workshop")]
     [SerializeField] private TMP_Text workshopQuestProgressText;
     [SerializeField] private Button workshopGoButton;
     [SerializeField, Min(1)] private int workshopOreCost = 5;
     [SerializeField, Min(1)] private int workshopEnergyCost = 5;
     [SerializeField, Min(1)] private int energyPerSecond = 1;
-    
+
     [Header("Robotic Mining")]
     [SerializeField] private TMP_Text miningQuestProgressText;
     [SerializeField] private Button miningGoButton;
@@ -32,7 +39,6 @@ public class ResourceManager : MonoBehaviour
     [SerializeField, Min(0)] private int miningEnergyCost = 5;
     [SerializeField, Min(1)] private int orePerSecond = 2;
     [SerializeField] private GameObject miningRobot;
-
     [SerializeField] private TMP_Text miningUpgradeProgressText;
     [SerializeField] private Button miningUpgradeGoButton;
 
@@ -49,18 +55,50 @@ public class ResourceManager : MonoBehaviour
     [SerializeField] private Button energyUpgradeButton;
     [SerializeField] private TMP_Text energyUpgradeProgressText;
 
-    private int energyLevel = 1;
+    private const int BiomassUpgradeCost = 5;
+    private const int BiomassCollectorCost = 10;
+    private const int MaxCollectorLevel = 3;
     private const int MaxEnergyLevel = 3;
+    private const int MaxMiningLevel = 100;
+
+    private const string SaveExistsKey = "Leviathan_SaveExists";
+    private const string BiomassKey = "Leviathan_Biomass";
+    private const string OreKey = "Leviathan_Ore";
+    private const string EnergyKey = "Leviathan_Energy";
+    private const string UpgradeKey = "Leviathan_BiomassUpgrade";
+    private const string CollectorKey = "Leviathan_BiomassCollector";
+    private const string BiomassTimerKey = "Leviathan_BiomassTimer";
+    private const string AirDomeBuiltKey = "Leviathan_AirDomeBuilt";
+    private const string WorkshopRepairedKey = "Leviathan_WorkshopRepaired";
+    private const string EnergyProductionTimerKey =
+        "Leviathan_EnergyProductionTimer";
+    private const string MiningStartedKey = "Leviathan_MiningStarted";
+    private const string OreProductionTimerKey =
+        "Leviathan_OreProductionTimer";
+    private const string MiningLevelKey = "Leviathan_MiningLevel";
+    private const string CollectorLevelKey = "Leviathan_CollectorLevel";
     private const string EnergyLevelKey = "Leviathan_EnergyLevel";
 
-    private int EnergyUpgradeCost => energyLevel == 1 ? 20 : 40;
-    private int EnergyProduction => energyPerSecond + energyLevel - 1;
+    private int biomass;
+    private int ore;
+    private int energy;
 
+    private int biomassPerClick = 1;
+    private int miningLevel = 1;
     private int collectorLevel = 1;
-    private const int MaxCollectorLevel = 3;
-    private const string CollectorLevelKey = "Leviathan_CollectorLevel";
+    private int energyLevel = 1;
 
-    private int CollectorUpgradeCost => collectorLevel == 1 ? 20 : 40;
+    private bool biomassUpgradePurchased;
+    private bool biomassCollectorBuilt;
+    private bool airDomeBuilt;
+    private bool workshopRepaired;
+    private bool miningStarted;
+
+    private float oreProductionTimer;
+    private float energyProductionTimer;
+    private float guidanceTimer;
+
+    private GameObject biomassCollectorInstance;
 
     private enum GuidedQuest
     {
@@ -72,11 +110,18 @@ public class ResourceManager : MonoBehaviour
     }
 
     private GuidedQuest selectedQuest;
-    private float guidanceTimer;
 
-    private int miningLevel = 1;
-    private const int MaxMiningLevel = 100;
-    private const string MiningLevelKey = "Leviathan_MiningLevel";
+    private int CollectorUpgradeCost =>
+        collectorLevel == 1 ? 20 : 40;
+
+    private int EnergyUpgradeCost =>
+        energyLevel == 1 ? 20 : 40;
+
+    private int EnergyProduction =>
+        energyPerSecond + energyLevel - 1;
+
+    private int MiningProduction =>
+        orePerSecond + miningLevel - 1;
 
     private int MiningUpgradeCost
     {
@@ -92,44 +137,6 @@ public class ResourceManager : MonoBehaviour
         }
     }
 
-    private int MiningProduction => orePerSecond + miningLevel - 1;
-
-    private bool miningStarted;
-    private float oreProductionTimer;
-
-    private const string MiningStartedKey = "Leviathan_MiningStarted";
-    private const string OreProductionTimerKey = "Leviathan_OreProductionTimer";
-
-    private bool airDomeBuilt;
-    private const string AirDomeBuiltKey = "Leviathan_AirDomeBuilt";
-
-    private bool workshopRepaired;
-    private const string WorkshopRepairedKey = "Leviathan_WorkshopRepaired";
-    private const string EnergyProductionTimerKey = "Leviathan_EnergyProductionTimer";
-
-    private float energyProductionTimer;
-
-    private int biomass;
-    private int ore;
-    private int energy;
-
-    private int biomassPerClick = 1;
-    private const int BiomassUpgradeCost = 5;
-    private bool biomassUpgradePurchased;
-
-    private const int BiomassCollectorCost = 10;
-    private bool biomassCollectorBuilt;
-    private GameObject biomassCollectorInstance;
-
-    private const string SaveExistsKey = "Leviathan_SaveExists";
-    private const string BiomassKey = "Leviathan_Biomass";
-    private const string OreKey = "Leviathan_Ore";
-    private const string EnergyKey = "Leviathan_Energy";
-    private const string UpgradeKey = "Leviathan_BiomassUpgrade";
-    private const string CollectorKey = "Leviathan_BiomassCollector";
-    private const string BiomassTimerKey = "Leviathan_BiomassTimer";
-
-
     private void Start()
     {
         if (miningRobot != null)
@@ -143,13 +150,62 @@ public class ResourceManager : MonoBehaviour
         }
         else
         {
-            UpdateUI();
-            UpdateUpgradeButton();
-            UpdateBiomassCollectorButton();
-
             if (airDome != null)
             {
                 airDome.SetActive(false);
+            }
+
+            UpdateUI();
+        }
+    }
+
+    private void Update()
+    {
+        if (workshopRepaired)
+        {
+            energyProductionTimer += Time.deltaTime;
+
+            int elapsedSeconds =
+                Mathf.FloorToInt(energyProductionTimer);
+
+            if (elapsedSeconds > 0)
+            {
+                energyProductionTimer -= elapsedSeconds;
+
+                AddEnergy(
+                    elapsedSeconds * EnergyProduction,
+                    "workshop_production"
+                );
+            }
+        }
+
+        if (miningStarted)
+        {
+            oreProductionTimer += Time.deltaTime;
+
+            int elapsedSeconds =
+                Mathf.FloorToInt(oreProductionTimer);
+
+            if (elapsedSeconds > 0)
+            {
+                oreProductionTimer -= elapsedSeconds;
+
+                AddOre(
+                    elapsedSeconds * MiningProduction,
+                    "robotic_mining"
+                );
+            }
+        }
+
+        guidanceTimer += Time.unscaledDeltaTime;
+
+        if (guidanceTimer >= 0.3f)
+        {
+            guidanceTimer = 0f;
+
+            if (selectedQuest != GuidedQuest.None)
+            {
+                UpdateQuestGuidance();
             }
         }
     }
@@ -172,6 +228,11 @@ public class ResourceManager : MonoBehaviour
 
     public void AddOre(int amount, string source = "active_clicking")
     {
+        if (amount <= 0)
+        {
+            return;
+        }
+
         ore += amount;
 
         if (AnalyticsManager.Instance != null)
@@ -188,6 +249,11 @@ public class ResourceManager : MonoBehaviour
 
     public void AddEnergy(int amount, string source = "active_clicking")
     {
+        if (amount <= 0)
+        {
+            return;
+        }
+
         energy += amount;
 
         if (AnalyticsManager.Instance != null)
@@ -202,6 +268,26 @@ public class ResourceManager : MonoBehaviour
         UpdateUI();
     }
 
+    public void SalvageOre()
+    {
+        if (!airDomeBuilt)
+        {
+            return;
+        }
+
+        AddOre(1);
+    }
+
+    public void RecoverEnergy()
+    {
+        if (!airDomeBuilt)
+        {
+            return;
+        }
+
+        AddEnergy(1);
+    }
+
     public void BuyBiomassUpgrade()
     {
         if (biomassUpgradePurchased || biomass < BiomassUpgradeCost)
@@ -209,7 +295,6 @@ public class ResourceManager : MonoBehaviour
             return;
         }
 
-        int previousAmount = biomassPerClick;
         AnalyticsManager analytics = AnalyticsManager.Instance;
 
         if (analytics != null)
@@ -237,7 +322,6 @@ public class ResourceManager : MonoBehaviour
         }
 
         UpdateUI();
-        UpdateUpgradeButton();
     }
 
     public void BuildBiomassCollector()
@@ -252,6 +336,16 @@ public class ResourceManager : MonoBehaviour
         {
             Debug.LogError(
                 "Assign the biomass collector prefab and spawn point.",
+                this
+            );
+            return;
+        }
+
+        if (biomassCollectorPrefab.GetComponent<BiomassCollectorRobot>()
+            == null)
+        {
+            Debug.LogError(
+                "Biomass collector prefab requires BiomassCollectorRobot.",
                 this
             );
             return;
@@ -281,88 +375,6 @@ public class ResourceManager : MonoBehaviour
                 newLevel: 1
             );
         }
-
-        UpdateUI();
-        UpdateBiomassCollectorButton();
-    }
-
-    public void BuildAirDome()
-    {
-        if (airDomeBuilt)
-        {
-            return;
-        }
-
-        if (airDome == null)
-        {
-            Debug.LogError("Assign AirDome_Blockout in ResourceManager.");
-            return;
-        }
-
-        int missingBiomass = Mathf.Max(0, airDomeCost - biomass);
-        bool canBuild = missingBiomass == 0;
-
-        if (AnalyticsManager.Instance != null)
-        {
-            
-            AnalyticsManager.Instance.FlushEarnings();
-
-            AnalyticsManager.Instance.RecordEvent(
-                eventName: "dome_build_attempted",
-                milestoneId: "breathable_dome",
-                currencyType: "biomass",
-                cost: airDomeCost,
-                balance: biomass,
-                outcome: canBuild
-                    ? "accepted"
-                    : "insufficient_resources",
-                missingBiomass: missingBiomass
-            );
-        }
-
-        if (!canBuild)
-        {
-            if (airDomeQuestProgressText != null)
-            {
-                airDomeQuestProgressText.text =
-                    $"Need {missingBiomass} more Biomass";
-            }
-
-            return;
-        }
-
-        biomass -= airDomeCost;
-        airDomeBuilt = true;
-        airDome.SetActive(true);
-
-        RecordMilestone("breathable_dome");
-
-        UpdateUI();
-    }
-
-    public void RepairWorkshop()
-    {
-        if (!airDomeBuilt || workshopRepaired)
-        {
-            return;
-        }
-
-        if (ore < workshopOreCost || energy < workshopEnergyCost)
-        {
-            return;
-        }
-
-        ore -= workshopOreCost;
-        energy -= workshopEnergyCost;
-        workshopRepaired = true;
-        RecordMilestone("workshop_repaired");
-
-        if (questMarker != null)
-        {
-            questMarker.Hide();
-        }
-
-        energyProductionTimer = 0f;
 
         UpdateUI();
     }
@@ -401,122 +413,313 @@ public class ResourceManager : MonoBehaviour
         }
     }
 
-    public void SaveGame()
+    public void UpgradeBiomassCollector()
     {
-        PlayerPrefs.SetInt(SaveExistsKey, 1);
-        PlayerPrefs.SetInt(BiomassKey, biomass);
-        PlayerPrefs.SetInt(OreKey, ore);
-        PlayerPrefs.SetInt(EnergyKey, energy);
-        PlayerPrefs.SetInt(UpgradeKey, biomassUpgradePurchased ? 1 : 0);
-        PlayerPrefs.SetInt(CollectorKey, biomassCollectorBuilt ? 1 : 0);
-        PlayerPrefs.SetInt(AirDomeBuiltKey, airDomeBuilt ? 1 : 0);
-        PlayerPrefs.SetInt(WorkshopRepairedKey, workshopRepaired ? 1 : 0);
-        PlayerPrefs.SetFloat(EnergyProductionTimerKey, energyProductionTimer);
-        PlayerPrefs.SetInt(MiningStartedKey, miningStarted ? 1 : 0);
-        PlayerPrefs.SetFloat(OreProductionTimerKey, oreProductionTimer);
-        PlayerPrefs.SetInt(MiningLevelKey, miningLevel);
-        PlayerPrefs.SetInt(CollectorLevelKey, collectorLevel);
-        PlayerPrefs.SetInt(EnergyLevelKey, energyLevel);
-        PlayerPrefs.Save();
-
-        Debug.Log("Game saved.");
-    }
-
-     public void LoadGame()
-    {
-        if (PlayerPrefs.GetInt(SaveExistsKey, 0) == 0)
+        if (!biomassCollectorBuilt ||
+            collectorLevel >= MaxCollectorLevel ||
+            biomassCollectorInstance == null)
         {
             return;
         }
 
-        biomass = PlayerPrefs.GetInt(BiomassKey, 0);
-        ore = PlayerPrefs.GetInt(OreKey, 0);
-        energy = PlayerPrefs.GetInt(EnergyKey, 0);
+        BiomassCollectorRobot collector =
+            biomassCollectorInstance.GetComponent<BiomassCollectorRobot>();
 
-        biomassUpgradePurchased = PlayerPrefs.GetInt(UpgradeKey, 0) == 1;
-        biomassPerClick = biomassUpgradePurchased ? 2 : 1;
-
-        biomassCollectorBuilt = PlayerPrefs.GetInt(CollectorKey, 0) == 1;
-        collectorLevel = Mathf.Clamp(
-            PlayerPrefs.GetInt(CollectorLevelKey, 1),
-            1,
-            MaxCollectorLevel
-        );
-        workshopRepaired = PlayerPrefs.GetInt(WorkshopRepairedKey, 0) == 1;
-
-        energyLevel = Mathf.Clamp(
-            PlayerPrefs.GetInt(EnergyLevelKey, 1),
-            1,
-            MaxEnergyLevel
-        );
-
-        energyProductionTimer = PlayerPrefs.GetFloat(EnergyProductionTimerKey, 0f);
-        miningStarted = PlayerPrefs.GetInt(MiningStartedKey, 0) == 1;
-
-        miningLevel = Mathf.Clamp(PlayerPrefs.GetInt(MiningLevelKey, 1),
-         1,
-         MaxMiningLevel
-        );
-
-        if (miningRobot != null)
+        if (collector == null)
         {
-            miningRobot.SetActive(miningStarted);
+            Debug.LogError(
+                "BiomassCollectorRobot component is missing.",
+                this
+            );
+            return;
         }
 
-        oreProductionTimer = PlayerPrefs.GetFloat(OreProductionTimerKey, 0f);
+        int cost = CollectorUpgradeCost;
 
-        if (biomassCollectorInstance != null)
+        if (biomass < cost)
         {
-            Destroy(biomassCollectorInstance);
-            biomassCollectorInstance = null;
+            return;
         }
 
-        if (biomassCollectorBuilt)
+        AnalyticsManager analytics = AnalyticsManager.Instance;
+
+        if (analytics != null)
         {
-            SpawnBiomassCollector();
+            analytics.FlushEarnings();
         }
 
-        airDomeBuilt = PlayerPrefs.GetInt(AirDomeBuiltKey, 0) == 1;
+        int previousLevel = collectorLevel;
 
-        if (airDome != null)
+        biomass -= cost;
+        collectorLevel++;
+
+        collector.ApplyLevel(collectorLevel);
+
+        if (analytics != null)
         {
-            airDome.SetActive(airDomeBuilt);
+            analytics.RecordEvent(
+                eventName: "upgrade_purchased",
+                upgradeId: "biomass_collector_capacity",
+                currencyType: "biomass",
+                cost: cost,
+                level: collectorLevel,
+                sourceId: "biomass_collector",
+                oldLevel: previousLevel,
+                newLevel: collectorLevel
+            );
         }
 
         UpdateUI();
-        UpdateUpgradeButton();
-        UpdateBiomassCollectorButton();
-
-
-        Debug.Log("Game loaded.");
     }
 
-
-    public void SalvageOre()
+    public void BuildAirDome()
     {
-        if (!airDomeBuilt)
+        if (airDomeBuilt)
         {
             return;
         }
 
-        AddOre(1);
+        if (airDome == null)
+        {
+            Debug.LogError(
+                "Assign AirDome_Blockout in ResourceManager.",
+                this
+            );
+            return;
+        }
+
+        int missingBiomass = Mathf.Max(0, airDomeCost - biomass);
+        bool canBuild = missingBiomass == 0;
+
+        if (AnalyticsManager.Instance != null)
+        {
+            AnalyticsManager.Instance.FlushEarnings();
+
+            AnalyticsManager.Instance.RecordEvent(
+                eventName: "dome_build_attempted",
+                milestoneId: "breathable_dome",
+                currencyType: "biomass",
+                cost: airDomeCost,
+                balance: biomass,
+                outcome: canBuild
+                    ? "accepted"
+                    : "insufficient_resources",
+                missingBiomass: missingBiomass
+            );
+        }
+
+        if (!canBuild)
+        {
+            if (airDomeQuestProgressText != null)
+            {
+                airDomeQuestProgressText.text =
+                    $"Need {missingBiomass} more Biomass";
+            }
+
+            return;
+        }
+
+        biomass -= airDomeCost;
+        airDomeBuilt = true;
+        airDome.SetActive(true);
+
+        RecordMilestone("breathable_dome");
+        UpdateUI();
     }
 
-    public void RecoverEnergy()
+    public void RepairWorkshop()
     {
-        if (!airDomeBuilt)
+        if (!airDomeBuilt || workshopRepaired)
         {
             return;
         }
 
-        AddEnergy(1);
+        if (ore < workshopOreCost || energy < workshopEnergyCost)
+        {
+            return;
+        }
+
+        ore -= workshopOreCost;
+        energy -= workshopEnergyCost;
+
+        workshopRepaired = true;
+        energyProductionTimer = 0f;
+
+        RecordMilestone("workshop_repaired");
+        UpdateUI();
+    }
+
+    public void StartRoboticMining()
+    {
+        if (!workshopRepaired || miningStarted)
+        {
+            return;
+        }
+
+        if (ore < miningOreCost || energy < miningEnergyCost)
+        {
+            return;
+        }
+
+        ore -= miningOreCost;
+        energy -= miningEnergyCost;
+
+        miningStarted = true;
+        oreProductionTimer = 0f;
+
+        RecordMilestone("robotic_mining_started");
+
+        if (AnalyticsManager.Instance != null)
+        {
+            AnalyticsManager.Instance.RecordEvent(
+                eventName: "mining_activated",
+                source: "robotic_mining",
+                level: miningLevel,
+                productionAfter: MiningProduction,
+                sourceId: "robotic_mining"
+            );
+        }
+
+        if (miningRobot != null)
+        {
+            miningRobot.SetActive(true);
+        }
+
+        UpdateUI();
+    }
+
+    public void UpgradeMining()
+    {
+        if (!miningStarted || miningLevel >= MaxMiningLevel)
+        {
+            return;
+        }
+
+        int cost = MiningUpgradeCost;
+
+        if (ore < cost)
+        {
+            return;
+        }
+
+        AnalyticsManager analytics = AnalyticsManager.Instance;
+
+        if (analytics != null)
+        {
+            analytics.FlushEarnings();
+        }
+
+        int previousLevel = miningLevel;
+
+        ore -= cost;
+        miningLevel++;
+
+        if (analytics != null)
+        {
+            analytics.RecordEvent(
+                eventName: "upgrade_purchased",
+                upgradeId: "ore_production",
+                currencyType: "ore",
+                cost: cost,
+                level: miningLevel,
+                productionAfter: MiningProduction,
+                sourceId: "robotic_mining",
+                oldLevel: previousLevel,
+                newLevel: miningLevel
+            );
+        }
+
+        UpdateUI();
+    }
+
+    public void RecordBlockedMiningUpgrade()
+    {
+        if (!miningStarted || miningLevel >= MaxMiningLevel)
+        {
+            return;
+        }
+
+        int cost = MiningUpgradeCost;
+
+        if (ore >= cost)
+        {
+            return;
+        }
+
+        if (AnalyticsManager.Instance != null)
+        {
+            AnalyticsManager.Instance.RecordEvent(
+                eventName: "mining_upgrade_blocked",
+                upgradeId: "ore_production",
+                currencyType: "ore",
+                cost: cost,
+                level: miningLevel,
+                reason: "insufficient_ore",
+                balance: ore
+            );
+        }
+    }
+
+    public void UpgradeEnergy()
+    {
+        if (!workshopRepaired || energyLevel >= MaxEnergyLevel)
+        {
+            return;
+        }
+
+        int cost = EnergyUpgradeCost;
+
+        if (ore < cost)
+        {
+            return;
+        }
+
+        AnalyticsManager analytics = AnalyticsManager.Instance;
+
+        if (analytics != null)
+        {
+            analytics.FlushEarnings();
+        }
+
+        int previousLevel = energyLevel;
+
+        ore -= cost;
+        energyLevel++;
+
+        if (analytics != null)
+        {
+            analytics.RecordEvent(
+                eventName: "upgrade_purchased",
+                upgradeId: "energy_production",
+                currencyType: "ore",
+                cost: cost,
+                level: energyLevel,
+                productionAfter: EnergyProduction,
+                sourceId: "workshop_production",
+                oldLevel: previousLevel,
+                newLevel: energyLevel
+            );
+        }
+
+        UpdateUI();
     }
 
     private void UpdateUI()
     {
-        biomassText.text = $"Biomass: {biomass}";
-        oreText.text = $"Ore: {ore}";
-        energyText.text = $"Energy: {energy}";
+        if (biomassText != null)
+        {
+            biomassText.text = $"Biomass: {biomass}";
+        }
+
+        if (oreText != null)
+        {
+            oreText.text = $"Ore: {ore}";
+        }
+
+        if (energyText != null)
+        {
+            energyText.text = $"Energy: {energy}";
+        }
 
         if (airDomeQuestProgressText != null)
         {
@@ -525,6 +728,7 @@ public class ResourceManager : MonoBehaviour
                 : $"Biomass: {biomass} / {airDomeCost}";
         }
 
+        // Keep this clickable to record failed dome attempts.
         if (airDomeGoButton != null)
         {
             airDomeGoButton.interactable = !airDomeBuilt;
@@ -538,12 +742,14 @@ public class ResourceManager : MonoBehaviour
             }
             else if (!airDomeBuilt)
             {
-                workshopQuestProgressText.text = "Locked — build the Air Dome first";
+                workshopQuestProgressText.text =
+                    "Locked — build the Air Dome first";
             }
             else
             {
                 workshopQuestProgressText.text =
-                    $"Ore: {ore} / {workshopOreCost} | Energy: {energy} / {workshopEnergyCost}";
+                    $"Ore: {ore} / {workshopOreCost}\n" +
+                    $"Energy: {energy} / {workshopEnergyCost}";
             }
         }
 
@@ -564,7 +770,8 @@ public class ResourceManager : MonoBehaviour
             }
             else if (!workshopRepaired)
             {
-                miningQuestProgressText.text = "Repair the workshop first";
+                miningQuestProgressText.text =
+                    "Repair the workshop first";
             }
             else
             {
@@ -587,17 +794,20 @@ public class ResourceManager : MonoBehaviour
         {
             if (!miningStarted)
             {
-                miningUpgradeProgressText.text = "Start robotic mining first";
+                miningUpgradeProgressText.text =
+                    "Start robotic mining first";
             }
             else if (miningLevel >= MaxMiningLevel)
             {
                 miningUpgradeProgressText.text =
-                    $"Level {miningLevel} | {MiningProduction} Ore/s\nMax level";
+                    $"Level {miningLevel} | {MiningProduction} Ore/s\n" +
+                    "Max level";
             }
             else
             {
                 miningUpgradeProgressText.text =
-                    $"Level {miningLevel} | {MiningProduction} → {MiningProduction + 1} Ore/s\n" +
+                    $"Level {miningLevel} | {MiningProduction} → " +
+                    $"{MiningProduction + 1} Ore/s\n" +
                     $"Cost: {MiningUpgradeCost} Ore";
             }
         }
@@ -610,6 +820,8 @@ public class ResourceManager : MonoBehaviour
                 ore >= MiningUpgradeCost;
         }
 
+        UpdateUpgradeButton();
+        UpdateBiomassCollectorButton();
         UpdateCollectorUpgradeButton();
         UpdateEnergyUpgradeUI();
         UpdateQuestGuidance();
@@ -619,14 +831,16 @@ public class ResourceManager : MonoBehaviour
     {
         if (biomassUpgradeButton != null)
         {
-            biomassUpgradeButton.interactable = !biomassUpgradePurchased;
+            biomassUpgradeButton.interactable =
+                !biomassUpgradePurchased &&
+                biomass >= BiomassUpgradeCost;
         }
 
         if (biomassUpgradeButtonText != null)
         {
             biomassUpgradeButtonText.text = biomassUpgradePurchased
                 ? "Upgrade Purchased"
-                : "Upgrade Implant - 5 Biomass";
+                : $"Cost: {BiomassUpgradeCost} Biomass";
         }
     }
 
@@ -634,141 +848,39 @@ public class ResourceManager : MonoBehaviour
     {
         if (biomassCollectorButton != null)
         {
-            biomassCollectorButton.interactable = !biomassCollectorBuilt;
+            biomassCollectorButton.interactable =
+                !biomassCollectorBuilt &&
+                biomass >= BiomassCollectorCost;
         }
 
         if (biomassCollectorButtonText != null)
         {
             biomassCollectorButtonText.text = biomassCollectorBuilt
                 ? "Collector Purchased"
-                : "Build Biomass Collector - 10 Biomass";
+                : $"Biomass: {biomass} / {BiomassCollectorCost}";
         }
     }
 
-    private void Update()
+    private void UpdateCollectorUpgradeButton()
     {
-        if (workshopRepaired)
+        if (collectorUpgradeButton != null)
         {
-            energyProductionTimer += Time.deltaTime;
-
-            int elapsedSeconds = Mathf.FloorToInt(energyProductionTimer);
-
-            if (elapsedSeconds > 0)
-            {
-                energyProductionTimer -= elapsedSeconds;
-                AddEnergy(
-                    elapsedSeconds * EnergyProduction,
-                    "workshop_production"
-                );
-            }
-
-            guidanceTimer += Time.unscaledDeltaTime;
-
-            if (guidanceTimer >= 0.3f)
-            {
-                guidanceTimer = 0f;
-
-                if (selectedQuest != GuidedQuest.None)
-                {
-                    UpdateQuestGuidance();
-                }
-            }
-        }
-
-        if (miningStarted)
-        {
-            oreProductionTimer += Time.deltaTime;
-
-            int elapsedSeconds = Mathf.FloorToInt(oreProductionTimer);
-
-            if (elapsedSeconds > 0)
-            {
-                oreProductionTimer -= elapsedSeconds;
-                AddOre(
-                        elapsedSeconds * MiningProduction,
-                        "robotic_mining"
-                    );
-            }
+            collectorUpgradeButton.interactable =
+                biomassCollectorBuilt &&
+                collectorLevel < MaxCollectorLevel &&
+                biomass >= CollectorUpgradeCost;
         }
     }
 
-    public void StartRoboticMining()
+    private void UpdateEnergyUpgradeUI()
     {
-        if (!workshopRepaired || miningStarted)
+        if (energyUpgradeButton != null)
         {
-            return;
+            energyUpgradeButton.interactable =
+                workshopRepaired &&
+                energyLevel < MaxEnergyLevel &&
+                ore >= EnergyUpgradeCost;
         }
-
-        if (ore < miningOreCost || energy < miningEnergyCost)
-        {
-            return;
-        }
-
-        ore -= miningOreCost;
-        energy -= miningEnergyCost;
-
-        miningStarted = true;
-        RecordMilestone("robotic_mining_started");
-        if (AnalyticsManager.Instance != null)
-        {
-            AnalyticsManager.Instance.RecordEvent(
-                eventName: "mining_activated",
-                source: "robotic_mining",
-                level: miningLevel,
-                productionAfter: MiningProduction,
-                sourceId: "robotic_mining"
-            );
-        }
-
-        if (miningRobot != null)
-        {
-            miningRobot.SetActive(true);
-        }
-        oreProductionTimer = 0f;
-
-        UpdateUI();
-    }
-
-    public void UpgradeMining()
-    {
-        if (!miningStarted || miningLevel >= MaxMiningLevel)
-        {
-            return;
-        }
-
-        int cost = MiningUpgradeCost;
-
-        if (ore < cost)
-        {
-            return;
-        }
-
-        int previousLevel = miningLevel;
-
-        if (AnalyticsManager.Instance != null)
-        {
-            AnalyticsManager.Instance.FlushEarnings();
-        }
-
-        ore -= cost;
-        miningLevel++;
-
-        if (AnalyticsManager.Instance != null)
-        {
-            AnalyticsManager.Instance.RecordEvent(
-                eventName: "upgrade_purchased",
-                upgradeId: "ore_production",
-                currencyType: "ore",
-                cost: cost,
-                level: miningLevel,
-                productionAfter: MiningProduction,
-                sourceId: "robotic_mining",
-                oldLevel: previousLevel,
-                newLevel: miningLevel
-            );
-        }
-
-        UpdateUI();
     }
 
     public void SelectAirDomeQuest()
@@ -872,7 +984,9 @@ public class ResourceManager : MonoBehaviour
         }
     }
 
-    private void ShowResourceGuidance(int requiredOre, int requiredEnergy)
+    private void ShowResourceGuidance(
+        int requiredOre,
+        int requiredEnergy)
     {
         if (ore < requiredOre)
         {
@@ -899,7 +1013,9 @@ public class ResourceManager : MonoBehaviour
         }
 
         ParasiteClickable[] parasites =
-            FindObjectsByType<ParasiteClickable>(FindObjectsSortMode.None);
+            FindObjectsByType<ParasiteClickable>(
+                FindObjectsSortMode.None
+            );
 
         ParasiteClickable nearest = null;
         float nearestDistance = float.MaxValue;
@@ -914,7 +1030,6 @@ public class ResourceManager : MonoBehaviour
             Vector3 position = parasite.transform.position;
             Vector3 viewport = camera.WorldToViewportPoint(position);
 
-            
             if (viewport.z <= 0f ||
                 viewport.x < 0.05f || viewport.x > 0.95f ||
                 viewport.y < 0.05f || viewport.y > 0.95f)
@@ -953,182 +1068,125 @@ public class ResourceManager : MonoBehaviour
         }
     }
 
-    public void UpgradeBiomassCollector()
+    public void SaveGame()
     {
-        if (!biomassCollectorBuilt ||
-            collectorLevel >= MaxCollectorLevel ||
-            biomassCollectorInstance == null)
+        PlayerPrefs.SetInt(SaveExistsKey, 1);
+        PlayerPrefs.SetInt(BiomassKey, biomass);
+        PlayerPrefs.SetInt(OreKey, ore);
+        PlayerPrefs.SetInt(EnergyKey, energy);
+        PlayerPrefs.SetInt(
+            UpgradeKey,
+            biomassUpgradePurchased ? 1 : 0
+        );
+        PlayerPrefs.SetInt(
+            CollectorKey,
+            biomassCollectorBuilt ? 1 : 0
+        );
+        PlayerPrefs.SetInt(
+            AirDomeBuiltKey,
+            airDomeBuilt ? 1 : 0
+        );
+        PlayerPrefs.SetInt(
+            WorkshopRepairedKey,
+            workshopRepaired ? 1 : 0
+        );
+        PlayerPrefs.SetFloat(
+            EnergyProductionTimerKey,
+            energyProductionTimer
+        );
+        PlayerPrefs.SetInt(
+            MiningStartedKey,
+            miningStarted ? 1 : 0
+        );
+        PlayerPrefs.SetFloat(
+            OreProductionTimerKey,
+            oreProductionTimer
+        );
+        PlayerPrefs.SetInt(MiningLevelKey, miningLevel);
+        PlayerPrefs.SetInt(CollectorLevelKey, collectorLevel);
+        PlayerPrefs.SetInt(EnergyLevelKey, energyLevel);
+        PlayerPrefs.Save();
+
+        Debug.Log("Game saved.", this);
+    }
+
+    public void LoadGame()
+    {
+        if (PlayerPrefs.GetInt(SaveExistsKey, 0) == 0)
         {
             return;
         }
 
-        BiomassCollectorRobot collector =
-            biomassCollectorInstance.GetComponent<BiomassCollectorRobot>();
+        biomass = PlayerPrefs.GetInt(BiomassKey, 0);
+        ore = PlayerPrefs.GetInt(OreKey, 0);
+        energy = PlayerPrefs.GetInt(EnergyKey, 0);
 
-        if (collector == null)
+        biomassUpgradePurchased =
+            PlayerPrefs.GetInt(UpgradeKey, 0) == 1;
+
+        biomassPerClick = biomassUpgradePurchased ? 2 : 1;
+
+        biomassCollectorBuilt =
+            PlayerPrefs.GetInt(CollectorKey, 0) == 1;
+
+        collectorLevel = Mathf.Clamp(
+            PlayerPrefs.GetInt(CollectorLevelKey, 1),
+            1,
+            MaxCollectorLevel
+        );
+
+        energyLevel = Mathf.Clamp(
+            PlayerPrefs.GetInt(EnergyLevelKey, 1),
+            1,
+            MaxEnergyLevel
+        );
+
+        miningLevel = Mathf.Clamp(
+            PlayerPrefs.GetInt(MiningLevelKey, 1),
+            1,
+            MaxMiningLevel
+        );
+
+        airDomeBuilt =
+            PlayerPrefs.GetInt(AirDomeBuiltKey, 0) == 1;
+
+        workshopRepaired =
+            PlayerPrefs.GetInt(WorkshopRepairedKey, 0) == 1;
+
+        miningStarted =
+            PlayerPrefs.GetInt(MiningStartedKey, 0) == 1;
+
+        energyProductionTimer =
+            PlayerPrefs.GetFloat(EnergyProductionTimerKey, 0f);
+
+        oreProductionTimer =
+            PlayerPrefs.GetFloat(OreProductionTimerKey, 0f);
+
+        if (airDome != null)
         {
-            Debug.LogError(
-                "BiomassCollectorRobot component is missing.",
-                this
-            );
-            return;
+            airDome.SetActive(airDomeBuilt);
         }
 
-        int cost = CollectorUpgradeCost;
-
-        if (biomass < cost)
+        if (miningRobot != null)
         {
-            return;
+            miningRobot.SetActive(miningStarted);
         }
 
-        AnalyticsManager analytics = AnalyticsManager.Instance;
-
-        if (analytics != null)
+        if (biomassCollectorInstance != null)
         {
-            analytics.FlushEarnings();
+            biomassCollectorInstance.SetActive(false);
+            Destroy(biomassCollectorInstance);
+            biomassCollectorInstance = null;
         }
 
-        int previousLevel = collectorLevel;
-
-        biomass -= cost;
-        collectorLevel++;
-
-        collector.ApplyLevel(collectorLevel);
-
-        if (analytics != null)
+        if (biomassCollectorBuilt)
         {
-            analytics.RecordEvent(
-                eventName: "upgrade_purchased",
-                upgradeId: "biomass_collector_capacity",
-                currencyType: "biomass",
-                cost: cost,
-                level: collectorLevel,
-                sourceId: "biomass_collector",
-                oldLevel: previousLevel,
-                newLevel: collectorLevel
-            );
+            SpawnBiomassCollector();
         }
 
         UpdateUI();
-        UpdateCollectorUpgradeButton();
-    }
 
-    private void UpdateCollectorUpgradeButton()
-    {
-        bool canUpgrade =
-            biomassCollectorBuilt &&
-            collectorLevel < MaxCollectorLevel;
-
-        if (collectorUpgradeButton != null)
-        {
-            collectorUpgradeButton.interactable =
-                canUpgrade && biomass >= CollectorUpgradeCost;
-        }
-
-        if (collectorUpgradeButtonText == null)
-        {
-            return;
-        }
-
-        if (!biomassCollectorBuilt)
-        {
-            collectorUpgradeButtonText.text =
-                "Build the Biomass Collector first";
-        }
-        else if (collectorLevel >= MaxCollectorLevel)
-        {
-            collectorUpgradeButtonText.text =
-                "Collector Level 3 | Max level\n15 parasites per trip";
-        }
-        else
-        {
-            int currentCapacity = collectorLevel * 5;
-            int nextCapacity = (collectorLevel + 1) * 5;
-
-            collectorUpgradeButtonText.text =
-                $"Upgrade Collector | Level {collectorLevel} → {collectorLevel + 1}\n" +
-                $"{currentCapacity} → {nextCapacity} parasites per trip\n" +
-                $"Cost: {CollectorUpgradeCost} Biomass";
-        }
-    }
-
-    public void UpgradeEnergy()
-    {
-        if (!workshopRepaired || energyLevel >= MaxEnergyLevel)
-        {
-            return;
-        }
-
-        int cost = EnergyUpgradeCost;
-
-        if (ore < cost)
-        {
-            return;
-        }
-
-        AnalyticsManager analytics = AnalyticsManager.Instance;
-
-        if (analytics != null)
-        {
-            analytics.FlushEarnings();
-        }
-
-        int previousLevel = energyLevel;
-
-        ore -= cost;
-        energyLevel++;
-
-        if (analytics != null)
-        {
-            analytics.RecordEvent(
-                eventName: "upgrade_purchased",
-                upgradeId: "energy_production",
-                currencyType: "ore",
-                cost: cost,
-                level: energyLevel,
-                productionAfter: EnergyProduction,
-                sourceId: "workshop_production",
-                oldLevel: previousLevel,
-                newLevel: energyLevel
-            );
-        }
-
-        UpdateUI();
-    }
-
-    private void UpdateEnergyUpgradeUI()
-    {
-        if (energyUpgradeButton != null)
-        {
-            energyUpgradeButton.interactable =
-                workshopRepaired &&
-                energyLevel < MaxEnergyLevel &&
-                ore >= EnergyUpgradeCost;
-        }
-
-        if (energyUpgradeProgressText == null)
-        {
-            return;
-        }
-
-        if (!workshopRepaired)
-        {
-            energyUpgradeProgressText.text =
-                "Repair the workshop first";
-        }
-        else if (energyLevel >= MaxEnergyLevel)
-        {
-            energyUpgradeProgressText.text =
-                $"Level {energyLevel} | {EnergyProduction} Energy/s\n" +
-                "Max level";
-        }
-        else
-        {
-            energyUpgradeProgressText.text =
-                $"Level {energyLevel} | {EnergyProduction} → " +
-                $"{EnergyProduction + 1} Energy/s\n" +
-                $"Cost: {EnergyUpgradeCost} Ore";
-        }
+        Debug.Log("Game loaded.", this);
     }
 
 #if UNITY_EDITOR
@@ -1138,7 +1196,8 @@ public class ResourceManager : MonoBehaviour
         if (Application.isPlaying)
         {
             Debug.LogWarning(
-                "Stop Play Mode before resetting gameplay progress."
+                "Stop Play Mode before resetting gameplay progress.",
+                this
             );
             return;
         }
@@ -1171,38 +1230,9 @@ public class ResourceManager : MonoBehaviour
 
         Debug.Log(
             "Gameplay progress reset. Player ID, experiment group " +
-            "and analytics logs preserved. Start Play Mode."
+            "and analytics logs preserved. Start Play Mode.",
+            this
         );
     }
 #endif
-
-
-    public void RecordBlockedMiningUpgrade()
-    {
-        if (!miningStarted || miningLevel >= MaxMiningLevel)
-        {
-            return;
-        }
-
-        int cost = MiningUpgradeCost;
-
-        if (ore >= cost)
-        {
-            return;
-        }
-
-        if (AnalyticsManager.Instance != null)
-        {
-            AnalyticsManager.Instance.RecordEvent(
-                eventName: "mining_upgrade_blocked",
-                upgradeId: "ore_production",
-                currencyType: "ore",
-                cost: cost,
-                level: miningLevel,
-                reason: "insufficient_ore",
-                balance: ore
-            );
-        }
-    }
-
 }

@@ -61,29 +61,26 @@ public class ParasiteClickable : MonoBehaviour
 
     private void MoveToRandomPosition()
     {
-        if (spawnSurface == null)
+        if (spawnCenter == null)
         {
+            Debug.LogWarning(
+                "Assign the dome center as Spawn Center.",
+                this
+            );
             return;
         }
 
-        Bounds bounds = spawnSurface.bounds;
+        Vector2 offset =
+            Random.insideUnitCircle * Mathf.Max(0f, spawnRadius);
 
-        float margin = 0.5f;
-
-        float x = Random.Range(
-            bounds.min.x + margin,
-            bounds.max.x - margin
-        );
-
-        float z = Random.Range(
-            bounds.min.z + margin,
-            bounds.max.z - margin
-        );
+        float height = spawnSurface != null
+            ? spawnSurface.bounds.max.y + surfaceHeight
+            : spawnCenter.position.y + surfaceHeight;
 
         transform.position = new Vector3(
-            x,
-            bounds.max.y + surfaceHeight,
-            z
+            spawnCenter.position.x + offset.x,
+            height,
+            spawnCenter.position.z + offset.y
         );
     }
 }

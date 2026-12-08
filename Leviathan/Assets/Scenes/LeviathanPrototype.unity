@@ -382,7 +382,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceManager: {fileID: 2078673415}
-  spawnCenter: {fileID: 1260699610}
+  spawnCenter: {fileID: 1240172523}
   spawnRadius: 8
   surfaceHeight: 0.4
   respawnDelay: 2
@@ -1062,7 +1062,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceManager: {fileID: 2078673415}
-  spawnCenter: {fileID: 1260699610}
+  spawnCenter: {fileID: 1240172523}
   spawnRadius: 8
   surfaceHeight: 0.4
   respawnDelay: 2
@@ -1852,7 +1852,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 2078673415}
         m_TargetAssemblyTypeName: ResourceManager, Assembly-CSharp
-        m_MethodName: BuildBiomassCollector
+        m_MethodName: BuyBiomassUpgrade
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -2745,7 +2745,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceManager: {fileID: 2078673415}
-  spawnCenter: {fileID: 1260699610}
+  spawnCenter: {fileID: 1240172523}
   spawnRadius: 8
   surfaceHeight: 0.4
   respawnDelay: 2
@@ -3186,7 +3186,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceManager: {fileID: 2078673415}
-  spawnCenter: {fileID: 1260699610}
+  spawnCenter: {fileID: 1240172523}
   spawnRadius: 8
   surfaceHeight: 0.4
   respawnDelay: 2
@@ -3454,7 +3454,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceManager: {fileID: 2078673415}
-  spawnCenter: {fileID: 1260699610}
+  spawnCenter: {fileID: 1240172523}
   spawnRadius: 8
   surfaceHeight: 0.4
   respawnDelay: 2
@@ -3585,7 +3585,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceManager: {fileID: 2078673415}
-  spawnCenter: {fileID: 1260699610}
+  spawnCenter: {fileID: 1240172523}
   spawnRadius: 8
   surfaceHeight: 0.4
   respawnDelay: 2
@@ -6049,7 +6049,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceManager: {fileID: 2078673415}
-  spawnCenter: {fileID: 1260699610}
+  spawnCenter: {fileID: 1240172523}
   spawnRadius: 8
   surfaceHeight: 0.4
   respawnDelay: 2
@@ -6580,7 +6580,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceManager: {fileID: 2078673415}
-  spawnCenter: {fileID: 1260699610}
+  spawnCenter: {fileID: 1240172523}
   spawnRadius: 8
   surfaceHeight: 0.4
   respawnDelay: 2
@@ -7698,7 +7698,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceManager: {fileID: 2078673415}
-  spawnCenter: {fileID: 1260699610}
+  spawnCenter: {fileID: 1240172523}
   spawnRadius: 8
   surfaceHeight: 0.4
   respawnDelay: 2
@@ -7914,7 +7914,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceManager: {fileID: 2078673415}
-  spawnCenter: {fileID: 1260699610}
+  spawnCenter: {fileID: 1240172523}
   spawnRadius: 8
   surfaceHeight: 0.4
   respawnDelay: 2
@@ -8467,6 +8467,37 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1236652283}
   m_CullTransparentMesh: 1
+--- !u!1 &1240172522
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1240172523}
+  m_Layer: 0
+  m_Name: ParasiteSpawnCenter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1240172523
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1240172522}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 3, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1250351571
 GameObject:
   m_ObjectHideFlags: 0
@@ -8853,7 +8884,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceManager: {fileID: 2078673415}
-  spawnCenter: {fileID: 1260699610}
+  spawnCenter: {fileID: 1240172523}
   spawnRadius: 8
   surfaceHeight: 0.4
   respawnDelay: 2
@@ -8984,7 +9015,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceManager: {fileID: 2078673415}
-  spawnCenter: {fileID: 1260699610}
+  spawnCenter: {fileID: 1240172523}
   spawnRadius: 8
   surfaceHeight: 0.4
   respawnDelay: 2
@@ -9288,7 +9319,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceManager: {fileID: 2078673415}
-  spawnCenter: {fileID: 1260699610}
+  spawnCenter: {fileID: 1240172523}
   spawnRadius: 8
   surfaceHeight: 0.4
   respawnDelay: 2
@@ -9801,7 +9832,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceManager: {fileID: 2078673415}
-  spawnCenter: {fileID: 1260699610}
+  spawnCenter: {fileID: 1240172523}
   spawnRadius: 8
   surfaceHeight: 0.4
   respawnDelay: 2
@@ -10483,7 +10514,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceManager: {fileID: 2078673415}
-  spawnCenter: {fileID: 1260699610}
+  spawnCenter: {fileID: 1240172523}
   spawnRadius: 8
   surfaceHeight: 0.4
   respawnDelay: 2
@@ -10614,7 +10645,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceManager: {fileID: 2078673415}
-  spawnCenter: {fileID: 1260699610}
+  spawnCenter: {fileID: 1240172523}
   spawnRadius: 8
   surfaceHeight: 0.4
   respawnDelay: 2
@@ -11779,7 +11810,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceManager: {fileID: 2078673415}
-  spawnCenter: {fileID: 1260699610}
+  spawnCenter: {fileID: 1240172523}
   spawnRadius: 8
   surfaceHeight: 0.4
   respawnDelay: 2
@@ -11985,7 +12016,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceManager: {fileID: 2078673415}
-  spawnCenter: {fileID: 1260699610}
+  spawnCenter: {fileID: 1240172523}
   spawnRadius: 8
   surfaceHeight: 0.4
   respawnDelay: 2
@@ -12116,7 +12147,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceManager: {fileID: 2078673415}
-  spawnCenter: {fileID: 1260699610}
+  spawnCenter: {fileID: 1240172523}
   spawnRadius: 8
   surfaceHeight: 0.4
   respawnDelay: 2
@@ -12439,7 +12470,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceManager: {fileID: 2078673415}
-  spawnCenter: {fileID: 1260699610}
+  spawnCenter: {fileID: 1240172523}
   spawnRadius: 8
   surfaceHeight: 0.4
   respawnDelay: 2
@@ -13014,7 +13045,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceManager: {fileID: 2078673415}
-  spawnCenter: {fileID: 1260699610}
+  spawnCenter: {fileID: 1240172523}
   spawnRadius: 8
   surfaceHeight: 0.4
   respawnDelay: 2
@@ -13301,7 +13332,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!136 &1909909017
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -13588,7 +13619,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   resourceManager: {fileID: 2078673415}
-  spawnCenter: {fileID: 1260699610}
+  spawnCenter: {fileID: 1240172523}
   spawnRadius: 8
   surfaceHeight: 0.4
   respawnDelay: 2
@@ -14734,14 +14765,14 @@ MonoBehaviour:
   energyText: {fileID: 1522187922}
   airDomeQuestProgressText: {fileID: 835177902}
   airDomeCost: 10
+  airDome: {fileID: 1260699606}
+  airDomeGoButton: {fileID: 34857031}
   biomassUpgradeButton: {fileID: 382242108}
   biomassUpgradeButtonText: {fileID: 1539697286}
   biomassCollectorButton: {fileID: 891527493}
   biomassCollectorButtonText: {fileID: 544999625}
   biomassCollectorPrefab: {fileID: 2535957644189144983, guid: d40ac5c2bbbffe94ca02cd248ad9d066, type: 3}
   biomassCollectorSpawnPoint: {fileID: 840183884}
-  airDome: {fileID: 1260699606}
-  airDomeGoButton: {fileID: 34857031}
   workshopQuestProgressText: {fileID: 36682240}
   workshopGoButton: {fileID: 251009097}
   workshopOreCost: 5
@@ -14756,8 +14787,8 @@ MonoBehaviour:
   miningUpgradeProgressText: {fileID: 879835639}
   miningUpgradeGoButton: {fileID: 1978006856}
   questMarker: {fileID: 1435587391}
-  oreGuidanceTarget: {fileID: 1194151108}
-  energyGuidanceTarget: {fileID: 979828491}
+  oreGuidanceTarget: {fileID: 1120414980}
+  energyGuidanceTarget: {fileID: 241821904}
   collectorUpgradeButton: {fileID: 1457176575}
   collectorUpgradeButtonText: {fileID: 461545624}
   energyUpgradeButton: {fileID: 674687491}
@@ -14822,3 +14853,4 @@ SceneRoots:
   - {fileID: 999417424}
   - {fileID: 1782238488}
   - {fileID: 1156678967}
+  - {fileID: 1240172523}
