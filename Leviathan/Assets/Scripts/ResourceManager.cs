@@ -98,6 +98,8 @@ public class ResourceManager : MonoBehaviour
     private float energyProductionTimer;
     private float guidanceTimer;
 
+    private float miningUpgradeFeedbackUntil;
+
     private GameObject biomassCollectorInstance;
 
     private enum GuidedQuest
@@ -208,6 +210,13 @@ public class ResourceManager : MonoBehaviour
                 UpdateQuestGuidance();
             }
         }
+
+        if (miningUpgradeFeedbackUntil > 0f &&
+            Time.unscaledTime >= miningUpgradeFeedbackUntil)
+                {
+                    miningUpgradeFeedbackUntil = 0f;
+                    UpdateUI();
+                }
     }
 
     public void CollectBiomass(bool automatic = false)
@@ -640,10 +649,19 @@ public class ResourceManager : MonoBehaviour
         }
 
         int cost = MiningUpgradeCost;
+        int missingOre = cost - ore;
 
-        if (ore >= cost)
+        if (missingOre <= 0)
         {
             return;
+        }
+
+        miningUpgradeFeedbackUntil = Time.unscaledTime + 2f;
+
+        if (miningUpgradeProgressText != null)
+        {
+            miningUpgradeProgressText.text =
+                $"Need {missingOre} more Ore\nCost: {cost} Ore";
         }
 
         if (AnalyticsManager.Instance != null)
@@ -790,7 +808,8 @@ public class ResourceManager : MonoBehaviour
                 energy >= miningEnergyCost;
         }
 
-        if (miningUpgradeProgressText != null)
+        if (miningUpgradeProgressText != null &&
+            Time.unscaledTime >= miningUpgradeFeedbackUntil)
         {
             if (!miningStarted)
             {
@@ -839,8 +858,8 @@ public class ResourceManager : MonoBehaviour
         if (biomassUpgradeButtonText != null)
         {
             biomassUpgradeButtonText.text = biomassUpgradePurchased
-                ? "Upgrade Purchased"
-                : $"Cost: {BiomassUpgradeCost} Biomass";
+                ? "Purchased | 2 Biomass/collect"
+                : "1 → 2 Biomass/collect\nCost: 5 Biomass";
         }
     }
 
