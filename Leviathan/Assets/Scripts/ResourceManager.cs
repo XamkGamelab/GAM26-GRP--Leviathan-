@@ -25,6 +25,8 @@ public class ResourceManager : MonoBehaviour
     [SerializeField] private GameObject biomassCollectorPrefab;
     [SerializeField] private Transform biomassCollectorSpawnPoint;
 
+
+
     [Header("Workshop")]
     [SerializeField] private TMP_Text workshopQuestProgressText;
     [SerializeField] private Button workshopGoButton;
@@ -41,6 +43,18 @@ public class ResourceManager : MonoBehaviour
     [SerializeField] private GameObject miningRobot;
     [SerializeField] private TMP_Text miningUpgradeProgressText;
     [SerializeField] private Button miningUpgradeGoButton;
+
+    [Header("Mining Shaft")]
+    [SerializeField] private GameObject miningShaft;
+    [SerializeField] private BuildingVisualSwitcher miningShaftComponent;
+
+    [Header("Building Visuals")]
+    [SerializeField] private BuildingVisualSwitcher energyGeneratorVisual;
+    [SerializeField] private BuildingVisualSwitcher miningShaftVisual;
+
+    [Header("Mining Hauler")]
+    [SerializeField] private Transform miningRobotBasePoint;      
+    [SerializeField] private Transform miningShaftRoot;           
 
     [Header("Workshop Quest Guidance")]
     [SerializeField] private QuestMarker questMarker;
@@ -589,8 +603,27 @@ public class ResourceManager : MonoBehaviour
             );
         }
 
+        if (miningShaft != null)
+        {
+            miningShaft.SetActive(true);
+
+            if (miningShaftComponent != null)
+            {
+                miningShaftComponent.ApplyLevel(1);
+            }
+        }
+
         if (miningRobot != null)
         {
+            MiningRobotHauler hauler = miningRobot.GetComponent<MiningRobotHauler>();
+
+            if (hauler != null)
+            {
+                hauler.ConfigureRoute(miningRobotBasePoint, miningShaft.transform);
+                hauler.ApplyLevel(1);
+                hauler.RefreshShaftPoint();
+            }
+
             miningRobot.SetActive(true);
         }
 
@@ -622,6 +655,26 @@ public class ResourceManager : MonoBehaviour
 
         ore -= cost;
         miningLevel++;
+
+        if (miningShaftComponent != null) 
+        {
+            miningShaftComponent.ApplyLevel(miningLevel);
+        }
+
+        if (miningRobot != null)
+        {
+            MiningRobotHauler hauler = miningRobot.GetComponent<MiningRobotHauler>();
+            if (hauler != null)
+            {
+                hauler.ApplyLevel(miningLevel);
+                hauler.RefreshShaftPoint(); 
+            }
+        }
+
+        if (miningShaftVisual != null)
+        {
+            miningShaftVisual.ApplyLevel(miningLevel);
+        }
 
         if (analytics != null)
         {
@@ -703,6 +756,11 @@ public class ResourceManager : MonoBehaviour
 
         ore -= cost;
         energyLevel++;
+
+        if (energyGeneratorVisual != null)
+        {
+            energyGeneratorVisual.ApplyLevel(energyLevel);
+        }
 
         if (analytics != null)
         {
@@ -1206,7 +1264,42 @@ public class ResourceManager : MonoBehaviour
         UpdateUI();
 
         Debug.Log("Game loaded.", this);
+
+        if (energyGeneratorVisual != null)
+        {
+            energyGeneratorVisual.ApplyLevel(energyLevel);
+        }
+
+        if (miningShaftVisual != null)
+        {
+            miningShaftVisual.ApplyLevel(miningLevel);
+        }
+
+        if (miningShaft != null)
+        {
+            miningShaft.SetActive(miningStarted);
+            if (miningShaftComponent != null)
+                miningShaftComponent.ApplyLevel(miningLevel);
+        }
+
+        if (miningRobot != null)
+        {
+            miningRobot.SetActive(miningStarted);
+
+            if (miningStarted)
+            {
+                MiningRobotHauler hauler = miningRobot.GetComponent<MiningRobotHauler>();
+                if (hauler != null)
+                {
+                    hauler.ApplyLevel(miningLevel);
+                    hauler.RefreshShaftPoint();
+                }
+            }
+        }
+
     }
+
+
 
 #if UNITY_EDITOR
     [ContextMenu("Debug/Reset gameplay progress")]

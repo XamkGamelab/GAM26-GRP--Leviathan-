@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1503683506762550922}
+  - component: {fileID: 8887155001995123983}
   m_Layer: 0
   m_Name: EnergyGenerator 1
   m_TagString: Untagged
@@ -29,11 +30,36 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8504050270169981995}
   - {fileID: 7087541462673190848}
   - {fileID: 6029403511549645277}
+  - {fileID: 8504050270169981995}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8887155001995123983
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7165934693676928786}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74968afd76ca6ea4c9139014cff583bc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingVisualSwitcher
+  stages:
+  - unlockLevel: 1
+    parts:
+    - {fileID: 7572751939126736250}
+    hidePreviousStage: 0
+  - unlockLevel: 2
+    parts:
+    - {fileID: 6406210082632665959}
+    hidePreviousStage: 0
+  - unlockLevel: 3
+    parts:
+    - {fileID: 9029616125913841297}
+    hidePreviousStage: 0
 --- !u!1001 &6063542680235128374
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -98,16 +124,49 @@ PrefabInstance:
       propertyPath: m_Name
       value: GeneratorEnergy_Level2
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 51527110e72388e408e38c2aa1681194, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 51527110e72388e408e38c2aa1681194, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4470379846592324157}
   m_SourcePrefab: {fileID: 100100000, guid: 51527110e72388e408e38c2aa1681194, type: 3}
 --- !u!4 &6029403511549645277 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 51527110e72388e408e38c2aa1681194, type: 3}
   m_PrefabInstance: {fileID: 6063542680235128374}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &6406210082632665959 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 51527110e72388e408e38c2aa1681194, type: 3}
+  m_PrefabInstance: {fileID: 6063542680235128374}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &4470379846592324157
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6406210082632665959}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 8.965648, y: 3.4979851, z: 4.420704}
+  m_Center: {x: 0.5247029, y: 1.7489926, z: -0.00000023841858}
 --- !u!1001 &7338255046733301803
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -172,16 +231,49 @@ PrefabInstance:
       propertyPath: m_Name
       value: BarrelEnergy_Level1
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 832979081e757d24fab9fb69ad42d1fa, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 832979081e757d24fab9fb69ad42d1fa, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1710987797072369120}
   m_SourcePrefab: {fileID: 100100000, guid: 832979081e757d24fab9fb69ad42d1fa, type: 3}
 --- !u!4 &7087541462673190848 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 832979081e757d24fab9fb69ad42d1fa, type: 3}
   m_PrefabInstance: {fileID: 7338255046733301803}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &7572751939126736250 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 832979081e757d24fab9fb69ad42d1fa, type: 3}
+  m_PrefabInstance: {fileID: 7338255046733301803}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &1710987797072369120
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7572751939126736250}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.039229184, y: 0.024982015, z: 0.013072016}
+  m_Center: {x: 0.0022645304, y: 0.0000000018626448, z: 0.006536007}
 --- !u!1001 &8182703898146276288
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -246,13 +338,48 @@ PrefabInstance:
       propertyPath: m_Name
       value: GeneratorEnergy_Level3
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 5e2ea6a47f1d65248ab96e0b3e340119, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 5e2ea6a47f1d65248ab96e0b3e340119, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3986176101469587102}
   m_SourcePrefab: {fileID: 100100000, guid: 5e2ea6a47f1d65248ab96e0b3e340119, type: 3}
 --- !u!4 &8504050270169981995 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 5e2ea6a47f1d65248ab96e0b3e340119, type: 3}
   m_PrefabInstance: {fileID: 8182703898146276288}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &9029616125913841297 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 5e2ea6a47f1d65248ab96e0b3e340119, type: 3}
+  m_PrefabInstance: {fileID: 8182703898146276288}
+  m_PrefabAsset: {fileID: 0}
+--- !u!136 &3986176101469587102
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9029616125913841297}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 5.6
+  m_Height: 2.2
+  m_Direction: 1
+  m_Center: {x: 0, y: 0.13, z: 0}
