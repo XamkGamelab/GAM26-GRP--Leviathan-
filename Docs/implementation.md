@@ -25,6 +25,8 @@ No backend, network connection, or PostgreSQL integration is required.
 | Ore | Clicking the scrap pile after dome construction | Robotic mining |
 | Energy | Clicking the energy source after dome construction | Workshop production |
 
+Active and automated sources are visually represented by 3D objects in the game world. These source objects dynamically evolve as the player progresses, replacing their 3D models to reflect upgrades.
+
 Resource balances are displayed in the UI.
 
 Purchases check affordability before deducting resources. Unaffordable purchases do not change resource balances or progression.
@@ -44,6 +46,12 @@ The corresponding milestone identifiers are:
 - `robotic_mining_started`
 
 Loading an existing save restores these states without recording them as newly completed milestones.
+
+### Building Visual Evolution
+- The game features visual upgrades for resource sources and robots. The 3D models swap automatically when reaching specific levels:
+- Energy Source: Barrel (Level 1) → Generator (Level 2) → Organism/Mechanism hybrid (Level 3).
+- Ore Source: Ship wreckage (Level 1) → Mining shaft (Level 2) → Machine (Level 10) → Advanced machine (Level 20).
+- Biomass Collector: Base model (Level 1) → Additional visual parts (Level 2) → Further cumulative parts (Level 3).
 
 ### Biomass Collector
 
@@ -94,6 +102,10 @@ Upgrade cost = ceil(20 × multiplier^(L - 1))
 The multiplier is selected by the player's A/B group.
 
 Mining has a maximum level of 100.
+
+Robotic mining is visually represented by a Mining Hauler robot. When mining is activated, a mining shaft spawns (replacing the initial ship wreckage model), and the hauler travels between a base point and the shaft. The robot waits at the shaft for a set duration, returns to the base, and carries a visible cargo model during the return trip.
+
+Note: The robot's movement is purely cosmetic. Ore production continues to be calculated by the automated game-time timers described in the Production Timing section.
 
 ### Energy Production
 
@@ -397,6 +409,9 @@ The following functionality was verified during development:
 The original concept included a biological organism developed using Biomass, with both passive Energy output and active Energy clicks.
 
 The prototype uses workshop-based passive Energy production and a separate manually clickable Energy source. This reduces implementation scope while retaining active and passive resource generation.
+
+### Enhanced 3D Visual Progression
+The prototype implements dynamic 3D model swapping for resource sources based on their upgrade levels (e.g., ship wreckage transforming into a mining shaft). Additionally, both the biomass collector and the mining hauler are represented by animated 3D robots that physically move across the map. These visual elements are cosmetic and do not alter the underlying resource economy, timers, or the A/B experiment logic.
 
 ### Deferred Concept Features
 

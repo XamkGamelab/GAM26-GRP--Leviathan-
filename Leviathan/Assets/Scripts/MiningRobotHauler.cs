@@ -186,37 +186,27 @@ public class MiningRobotHauler : MonoBehaviour
         }
     }
 
-   
+
     private Transform FindActiveStopPoint()
     {
-        if (shaftRoot == null)
-        {
-            Debug.LogError("[MiningRobot] shaftRoot = NULL", this);
-            return null;
-        }
+        if (shaftRoot == null) return null;
 
         Transform[] all = shaftRoot.GetComponentsInChildren<Transform>(true);
-
-        Debug.Log($"[MiningRobot]  '{shaftStopPointName}'  {all.Length} {shaftRoot.name}", this);
 
         foreach (Transform t in all)
         {
             if (t == shaftRoot) continue;
             if (t.name != shaftStopPointName) continue;
 
-            Debug.Log($"[MiningRobot]  '{t.name}', parent: {t.parent.name}, activeInHierarchy: {t.gameObject.activeInHierarchy}, activeSelf: {t.gameObject.activeSelf}", this);
-
             if (!t.gameObject.activeInHierarchy) continue;
 
-            Debug.Log($"[MiningRobot] {t.parent.name}", this);
             return t;
         }
 
-        Debug.LogWarning("[MiningRobot] fallback = shaftRoot", this);
         return shaftRoot;
     }
 
- 
+
     private GameObject FindChildByName(Transform parent, string name)
     {
         if (parent == null) return null;

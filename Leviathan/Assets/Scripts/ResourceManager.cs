@@ -50,7 +50,6 @@ public class ResourceManager : MonoBehaviour
 
     [Header("Building Visuals")]
     [SerializeField] private BuildingVisualSwitcher energyGeneratorVisual;
-    [SerializeField] private BuildingVisualSwitcher miningShaftVisual;
 
     [Header("Mining Hauler")]
     [SerializeField] private Transform miningRobotBasePoint;      
@@ -671,11 +670,6 @@ public class ResourceManager : MonoBehaviour
             }
         }
 
-        if (miningShaftVisual != null)
-        {
-            miningShaftVisual.ApplyLevel(miningLevel);
-        }
-
         if (analytics != null)
         {
             analytics.RecordEvent(
@@ -1268,11 +1262,6 @@ public class ResourceManager : MonoBehaviour
         if (energyGeneratorVisual != null)
         {
             energyGeneratorVisual.ApplyLevel(energyLevel);
-        }
-
-        if (miningShaftVisual != null)
-        {
-            miningShaftVisual.ApplyLevel(miningLevel);
         }
 
         if (miningShaft != null)
