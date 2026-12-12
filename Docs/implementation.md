@@ -50,7 +50,7 @@ Loading an existing save restores these states without recording them as newly c
 ### Building Visual Evolution
 - The game features visual upgrades for resource sources and robots. The 3D models swap automatically when reaching specific levels:
 - Energy Source: Barrel (Level 1) → Generator (Level 2) → Organism/Mechanism hybrid (Level 3).
-- Ore Source: Ship wreckage (Level 1) → Mining shaft (Level 2) → Machine (Level 10) → Advanced machine (Level 20).
+- Ore Source: Initial ship wreckage → Mining shaft when robotic mining is activated → Machine at mining level 10 → Advanced machine at mining level 20.
 - Biomass Collector: Base model (Level 1) → Additional visual parts (Level 2) → Further cumulative parts (Level 3).
 
 ### Biomass Collector
@@ -411,7 +411,11 @@ The original concept included a biological organism developed using Biomass, wit
 The prototype uses workshop-based passive Energy production and a separate manually clickable Energy source. This reduces implementation scope while retaining active and passive resource generation.
 
 ### Enhanced 3D Visual Progression
-The prototype implements dynamic 3D model swapping for resource sources based on their upgrade levels (e.g., ship wreckage transforming into a mining shaft). Additionally, both the biomass collector and the mining hauler are represented by animated 3D robots that physically move across the map. These visual elements are cosmetic and do not alter the underlying resource economy, timers, or the A/B experiment logic.
+The prototype implements visual model changes for resource sources and robots as progression advances.
+The mining hauler's movement and cargo are cosmetic: Ore production is calculated independently by ResourceManager timers.
+The biomass collector actively searches for and collects parasites. Its travel, attack, capacity, and recharge cycle affect Biomass income.
+
+Visual model changes do not modify the mining upgrade cost formulas or A/B configuration.
 
 ### Deferred Concept Features
 
